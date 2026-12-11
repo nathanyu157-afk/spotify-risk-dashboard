@@ -4,6 +4,24 @@ A personal Power BI project that analyses my Spotify listening history (August 2
 
 **Full results:** [Key findings report (PDF)](Spotify-Key-Findings.pdf)
 
+## Concentration risk
+
+![Top artist shares and HHI by year](concentration.png)
+
+Concentration peaked in 2024, when the top 10 artists held 49.9% of listening. HHI stayed below the 1,500 threshold in every year.
+
+## Drawdown
+
+![Rolling 30-day listening, running peak and drawdown](drawdown.png)
+
+The largest fall in rolling 30-day listening was -90.5%, and the earlier peak has not been recovered.
+
+## Peak demand by weekday and hour
+
+![Heatmap of listening hours by weekday and hour](dashboard.png)
+
+Total listening hours across the full history. Listening peaks overnight, and the busiest slot is Monday at 2 AM (167 hours).
+
 ## Risk angles
 
 | Area | Question | Finding |
@@ -17,7 +35,10 @@ A personal Power BI project that analyses my Spotify listening history (August 2
 ## Data and method
 
 - Source: Spotify Extended Streaming History (468,998 plays, 20,536 hours)
-- Power BI: Power Query cleaning, a Date table and DAX measures
+- Pipeline:
+  1. [combine_history.py](python/combine_history.py) merges the JSON files, removes duplicates and converts times to Toronto time
+  2. [add_genre.py](python/add_genre.py) adds genres from the Spotify and Last.fm APIs
+  3. Power BI: Power Query cleaning, a Date table and DAX measures
 - Genres matched at artist level; about 10% of listening is unmatched
 
 ## Limitations
