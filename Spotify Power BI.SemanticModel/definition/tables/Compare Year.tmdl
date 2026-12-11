@@ -1,0 +1,20 @@
+table 'Compare Year'
+	lineageTag: d9267020-f32d-42b1-a8c7-c0cc6445ad9b
+
+	column 'Compare Year'
+		formatString: 0
+		lineageTag: db975008-7dc3-4a18-9e44-250a614f5445
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Compare Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Compare Year' = calculated
+		mode: import
+		source =
+				
+				SELECTCOLUMNS(GENERATESERIES(2022, 2026, 1), "Compare Year", [Value])
+
+	annotation PBI_Id = e06fa709757e4beaa0fd921c621f8dbe
+

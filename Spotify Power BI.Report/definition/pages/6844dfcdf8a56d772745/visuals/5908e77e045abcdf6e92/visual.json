@@ -1,0 +1,74 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "5908e77e045abcdf6e92",
+  "position": {
+    "x": 1078.5714285714287,
+    "y": 314.28571428571428,
+    "z": 4007,
+    "height": 263,
+    "width": 317,
+    "tabOrder": 4007
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "spotify_streaming_clean_with_genre"
+                    }
+                  },
+                  "Property": "Max Drawdown %"
+                }
+              },
+              "queryRef": "spotify_streaming_clean_with_genre.Max Drawdown %",
+              "nativeQueryRef": "Max Drawdown %"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "spotify_streaming_clean_with_genre"
+                  }
+                },
+                "Property": "Max Drawdown %"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "20aed255ed04bbac876c",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "spotify_streaming_clean_with_genre"
+              }
+            },
+            "Property": "Max Drawdown %"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

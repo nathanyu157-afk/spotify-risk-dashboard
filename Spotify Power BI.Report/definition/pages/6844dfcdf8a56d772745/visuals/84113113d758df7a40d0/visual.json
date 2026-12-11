@@ -1,0 +1,74 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "84113113d758df7a40d0",
+  "position": {
+    "x": 1514.2857142857144,
+    "y": 877.14285714285722,
+    "z": 4012,
+    "height": 160,
+    "width": 164.28571428571431,
+    "tabOrder": 4012
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "spotify_streaming_clean_with_genre"
+                    }
+                  },
+                  "Property": "Days Since Peak"
+                }
+              },
+              "queryRef": "spotify_streaming_clean_with_genre.Days Since Peak",
+              "nativeQueryRef": "Days Since Peak"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "spotify_streaming_clean_with_genre"
+                  }
+                },
+                "Property": "Days Since Peak"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "47528ab436aa41194e1d",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "spotify_streaming_clean_with_genre"
+              }
+            },
+            "Property": "Days Since Peak"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

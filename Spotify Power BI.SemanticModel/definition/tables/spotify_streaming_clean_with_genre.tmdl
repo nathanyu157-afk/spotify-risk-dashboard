@@ -1,0 +1,610 @@
+table spotify_streaming_clean_with_genre
+	lineageTag: eb9124e2-b630-4c06-8023-6b18db9774dd
+
+	measure 'Total Hours' = SUM ( spotify_streaming_clean_with_genre[minutes_played] ) / 60
+		formatString: #,0
+		lineageTag: d7e6315e-bbdc-4751-83ba-9f9efc45b130
+
+	measure 'Total Plays' = COUNTROWS ( spotify_streaming_clean_with_genre )
+		formatString: #,0
+		lineageTag: 151d47b3-fc7d-4b79-beb0-f271087b1152
+
+	measure 'Artist Minutes' = SUM('spotify_streaming_clean_with_genre'[minutes_played])
+		formatString: #,0
+		lineageTag: 0deb35ed-db2a-4600-891a-ded5ef901d20
+
+	measure 'Artist Share %' =
+			
+			DIVIDE(
+			    [Artist Minutes],
+			    CALCULATE([Artist Minutes], ALL('spotify_streaming_clean_with_genre'[artist]))
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: babd6a41-b009-4b09-85f3-b34d48057bac
+
+	measure 'Cumulative Share %' =
+			
+			VAR CurrentMinutes = [Artist Minutes]
+			VAR CumMinutes =
+			    SUMX(
+			        FILTER(
+			            ALL('spotify_streaming_clean_with_genre'[artist]),
+			            [Artist Minutes] >= CurrentMinutes
+			        ),
+			        [Artist Minutes]
+			    )
+			RETURN
+			DIVIDE(
+			    CumMinutes,
+			    CALCULATE([Artist Minutes], ALL('spotify_streaming_clean_with_genre'[artist]))
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: a871e49a-d153-4db8-b438-6b43609c83b2
+
+	measure 'Top 5 Share %' =
+			
+			VAR TopArtists =
+			    TOPN(5, ALL('spotify_streaming_clean_with_genre'[artist]), [Artist Minutes], DESC)
+			RETURN
+			DIVIDE(
+			    CALCULATE([Artist Minutes], TopArtists),
+			    CALCULATE([Artist Minutes], ALL('spotify_streaming_clean_with_genre'[artist]))
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 33acd078-a375-450b-92b8-c9501050979d
+
+	measure 'Top 1 Share %' =
+			
+			VAR TopArtists =
+			    TOPN(1, ALL('spotify_streaming_clean_with_genre'[artist]), [Artist Minutes], DESC)
+			RETURN
+			DIVIDE(
+			    CALCULATE([Artist Minutes], TopArtists),
+			    CALCULATE([Artist Minutes], ALL('spotify_streaming_clean_with_genre'[artist]))
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: fb0612e4-d67e-4dca-b689-9d4bb905fcd5
+
+	measure 'Top 10 Share %' =
+			
+			VAR TopArtists =
+			    TOPN(10, ALL('spotify_streaming_clean_with_genre'[artist]), [Artist Minutes], DESC)
+			RETURN
+			DIVIDE(
+			    CALCULATE([Artist Minutes], TopArtists),
+			    CALCULATE([Artist Minutes], ALL('spotify_streaming_clean_with_genre'[artist]))
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 6cf52981-1e82-4ea2-9bad-ecbd9df80cb4
+
+	measure 'Artist HHI' =
+			
+			VAR TotalMinutes =
+			    CALCULATE([Artist Minutes], ALL('spotify_streaming_clean_with_genre'[artist]))
+			VAR ArtistShares =
+			    ADDCOLUMNS(
+			        VALUES('spotify_streaming_clean_with_genre'[artist]),
+			        "@Share", DIVIDE([Artist Minutes], TotalMinutes) * 100
+			    )
+			RETURN
+			SUMX(ArtistShares, [@Share] ^ 2)
+		formatString: 0
+		lineageTag: 32d07ea1-d4bc-481e-8f7b-5b4cae1e7003
+
+	measure 'Play Count' = COUNTROWS('spotify_streaming_clean_with_genre')
+		formatString: 0
+		lineageTag: 143552fc-c3fa-465d-b9af-337460f85475
+
+	measure 'Rejected Plays' =
+			
+			CALCULATE(
+			    [Play Count],
+			    FILTER(
+			        'spotify_streaming_clean_with_genre',
+			        'spotify_streaming_clean_with_genre'[counted_stream] = FALSE()
+			            || 'spotify_streaming_clean_with_genre'[reason_end] = "fwdbtn"
+			    )
+			)
+		formatString: 0
+		lineageTag: 0b735d78-0c94-4ad1-b93e-dc52e05e8f2d
+
+	measure 'Rejection Rate %' = DIVIDE([Rejected Plays], [Play Count])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 6bd3205d-e177-48d5-9b30-a7405eefdcbd
+
+	measure 'Daily Minutes' = COALESCE(SUM('spotify_streaming_clean_with_genre'[minutes_played]), 0)
+		lineageTag: 738f4546-5559-4a3f-b8db-46eee10f837f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Rolling 30D Volatility' =
+			
+			VAR LastDataDate =
+			    CALCULATE(MAX('spotify_streaming_clean_with_genre'[Date]), ALL('Date'))
+			VAR CurrentDate = MAX('Date'[Date])
+			VAR Window = DATESINPERIOD('Date'[Date], CurrentDate, -30, DAY)
+			RETURN
+			IF(CurrentDate <= LastDataDate, STDEVX.P(Window, [Daily Minutes]))
+		formatString: 0.0
+		lineageTag: 327b9624-5408-4c3c-9660-31d495325eef
+
+	measure 'Daily Std Dev' =
+			
+			VAR LastDataDate =
+			    CALCULATE(MAX('spotify_streaming_clean_with_genre'[Date]), ALL('Date'))
+			VAR Days =
+			    FILTER(VALUES('Date'[Date]), 'Date'[Date] <= LastDataDate)
+			RETURN
+			STDEVX.P(Days, [Daily Minutes])
+		formatString: 0.0
+		lineageTag: a72b3f61-bd7d-4536-8c2b-e87b2c2a4d68
+
+	measure 'Avg Daily Minutes' =
+			
+			VAR LastDataDate =
+			    CALCULATE(MAX('spotify_streaming_clean_with_genre'[Date]), ALL('Date'))
+			VAR Days =
+			    FILTER(VALUES('Date'[Date]), 'Date'[Date] <= LastDataDate)
+			RETURN
+			AVERAGEX(Days, [Daily Minutes])
+		formatString: 0.0
+		lineageTag: 1a9479cd-d2d0-4a91-bc8f-b6124b7aa65b
+
+	measure 'Coefficient of Variation' = DIVIDE([Daily Std Dev], [Avg Daily Minutes])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 2a0f9e59-77a8-4c97-959f-5312f4cdef99
+
+	measure 'Error Plays' =
+			
+			CALCULATE(
+			    [Play Count],
+			    FILTER(
+			        'spotify_streaming_clean_with_genre',
+			        CONTAINSSTRING('spotify_streaming_clean_with_genre'[reason_end], "error")
+			            || CONTAINSSTRING('spotify_streaming_clean_with_genre'[reason_end], "unexpected")
+			    )
+			)
+		formatString: 0
+		lineageTag: ef12aeb0-517a-4570-8a52-2329bc5b8a34
+
+	measure 'Error Rate %' = DIVIDE([Error Plays], [Play Count])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 06c18c06-91b7-4cbd-ad16-beb7cb90df04
+
+	measure 'Error RAG Color' =
+			
+			VAR Rate = [Error Rate %]
+			VAR Limit = [Error Limit Value]
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(Rate), BLANK(),
+			    Rate >= Limit, "#D64550",
+			    Rate >= Limit * 0.75, "#F2A900",
+			    "#2E9E5B"
+			)
+		lineageTag: 34ac8698-0879-4203-b672-2ee8ebc7e455
+
+	measure 'High Tail Flag' =
+			
+			VAR Threshold = CALCULATE([Spike Day 95%], ALL('Date'))
+			RETURN IF(MAX('Date'[Daily Music Minutes]) >= Threshold, 1, 0)
+		formatString: 0
+		lineageTag: 1fcb8bc8-8aba-46ff-8906-156efda6b359
+
+	measure 'Low Tail Flag' =
+			
+			VAR Threshold = CALCULATE([Listening VaR 5%], ALL('Date'))
+			VAR Minutes = MAX('Date'[Daily Music Minutes])
+			RETURN
+			IF(NOT ISBLANK(Minutes) && Minutes <= Threshold, 1, 0)
+		formatString: 0
+		lineageTag: b3ccf81f-12c2-446f-ac31-51de8d48e2d6
+
+	measure 'Rolling 30D Level' = MAX('Date'[Rolling 30D Total])
+		formatString: 0
+		lineageTag: 8b32c994-033e-4be5-b83a-af2f0de10269
+
+	measure 'Running Peak' =
+			
+			VAR CurrentDate = MAX('Date'[Date])
+			RETURN
+			MAXX(
+			    FILTER(ALL('Date'), 'Date'[Date] <= CurrentDate),
+			    'Date'[Rolling 30D Total]
+			)
+		formatString: 0
+		lineageTag: e2d0fe09-a41a-4489-9dc2-0708d36e2865
+
+	measure 'Drawdown %' =
+			
+			VAR CurrentLevel = [Rolling 30D Level]
+			VAR PeakLevel = [Running Peak]
+			RETURN
+			IF(NOT ISBLANK(CurrentLevel), DIVIDE(CurrentLevel - PeakLevel, PeakLevel))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: bccf2752-4582-490e-bbfe-b27a5d27f0d0
+
+	measure 'Max Drawdown %' =
+			
+			MINX(
+			    FILTER(ALL('Date'), NOT ISBLANK('Date'[Rolling 30D Total])),
+			    [Drawdown %]
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b43a087f-ace6-444a-9b25-67f354bc1118
+
+	measure 'Trough Date' =
+			
+			VAR MinDD = [Max Drawdown %]
+			RETURN
+			MINX(
+			    FILTER(ALL('Date'), NOT ISBLANK('Date'[Rolling 30D Total]) && [Drawdown %] = MinDD),
+			    'Date'[Date]
+			)
+		formatString: Short Date
+		lineageTag: 7caa8fcc-bac1-40fe-af9f-e4d9fbb747fb
+
+	measure 'Peak At Trough' =
+			
+			VAR T = [Trough Date]
+			RETURN
+			MAXX(FILTER(ALL('Date'), 'Date'[Date] <= T), 'Date'[Rolling 30D Total])
+		lineageTag: 5de113cc-44a1-444e-946e-0e98f10d9a68
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Peak Date' =
+			
+			VAR T = [Trough Date]
+			VAR P = [Peak At Trough]
+			RETURN
+			MINX(
+			    FILTER(ALL('Date'), 'Date'[Date] <= T && 'Date'[Rolling 30D Total] = P),
+			    'Date'[Date]
+			)
+		formatString: Short Date
+		lineageTag: 20b5847b-9bf0-488f-858e-62993916d6a7
+
+	measure 'Recovery Date' =
+			
+			VAR T = [Trough Date]
+			VAR P = [Peak At Trough]
+			RETURN
+			MINX(
+			    FILTER(ALL('Date'), 'Date'[Date] > T && 'Date'[Rolling 30D Total] >= P),
+			    'Date'[Date]
+			)
+		formatString: General Date
+		lineageTag: 6461b760-d437-4bd2-8e58-9f2af956e7bb
+
+	measure 'Days Peak To Trough' = DATEDIFF([Peak Date], [Trough Date], DAY)
+		formatString: 0
+		lineageTag: 659ac195-6d1c-41bc-9cc3-9c51f9fc5718
+
+	measure 'Days Since Peak' =
+			
+			VAR LastDataDate =
+			    CALCULATE(MAX('spotify_streaming_clean_with_genre'[Date]), ALL('Date'))
+			RETURN
+			DATEDIFF([Peak Date], LastDataDate, DAY)
+		formatString: 0
+		lineageTag: 8b48ccad-ecf9-455b-a447-cf9d9263354b
+
+	measure 'Recovery Status' =
+			
+			IF(ISBLANK([Recovery Date]), "Not recovered", FORMAT([Recovery Date], "mmm d, yyyy"))
+		lineageTag: 264d9a02-2071-4c5e-abee-7af547bff8a4
+
+	measure 'Next Year Retention %' =
+			
+			VAR CohortYear = MAX('Date'[Year])
+			VAR CohortTop =
+			    CALCULATETABLE(
+			        TOPN(20, ALL('spotify_streaming_clean_with_genre'[artist]), [Artist Minutes]),
+			        'Date'[Year] = CohortYear
+			    )
+			VAR NextTop =
+			    CALCULATETABLE(
+			        TOPN(20, ALL('spotify_streaming_clean_with_genre'[artist]), [Artist Minutes]),
+			        'Date'[Year] = CohortYear + 1
+			    )
+			RETURN
+			DIVIDE(COALESCE(COUNTROWS(INTERSECT(CohortTop, NextTop)), 0), COUNTROWS(CohortTop))
+		formatString: 0%;-0%;0%
+		lineageTag: eed69f7b-072f-4705-89d5-7ac3ba357af9
+
+	measure 'Cohort Retention %' =
+			
+			VAR CohortYear = SELECTEDVALUE('Date'[Year])
+			VAR LaterYear = SELECTEDVALUE('Compare Year'[Compare Year])
+			VAR CohortTop =
+			    CALCULATETABLE(
+			        TOPN(20, ALL('spotify_streaming_clean_with_genre'[artist]), [Artist Minutes]),
+			        'Date'[Year] = CohortYear
+			    )
+			VAR LaterTop =
+			    CALCULATETABLE(
+			        TOPN(20, ALL('spotify_streaming_clean_with_genre'[artist]), [Artist Minutes]),
+			        'Date'[Year] = LaterYear
+			    )
+			RETURN
+			IF(
+			    NOT ISBLANK(CohortYear) && NOT ISBLANK(LaterYear) && LaterYear > CohortYear,
+			    DIVIDE(COALESCE(COUNTROWS(INTERSECT(CohortTop, LaterTop)), 0), COUNTROWS(CohortTop))
+			)
+		formatString: 0%;-0%;0%
+		lineageTag: 2a1e5eb8-10ea-4a5c-9937-d12b61841093
+
+	measure 'Avg Next-Year Retention %' =
+			
+			AVERAGEX(
+			    FILTER(ALL('Date'[Year]), 'Date'[Year] >= 2021 && 'Date'[Year] <= 2025),
+			    [Next Year Retention %]
+			)
+		formatString: 0%;-0%;0%
+		lineageTag: b86bffcc-5cdf-4715-8b89-c247315f43a3
+
+	column play_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c927c7c-cf2e-475c-8e0a-fc9a047d2eaf
+		summarizeBy: sum
+		sourceColumn: play_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column played_at_local
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4eb623a8-406b-41f6-ac97-d6446595640f
+		summarizeBy: none
+		sourceColumn: played_at_local
+
+		variation Variation
+			isDefault
+			relationship: da1c5031-0899-4d98-88d1-1d655e5fa23c
+			defaultHierarchy: LocalDateTable_0b6d7eba-1b75-4c0c-8786-6f9aadab5dec.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4e6461a0-78da-47c4-bf85-7416c21accf9
+		summarizeBy: none
+		sourceColumn: Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 72aacae2-9132-48bb-a531-27a2a5db23b3
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_num
+		dataType: int64
+		formatString: 0
+		lineageTag: aaaa0b59-8956-45c9-b0a5-860763724a00
+		summarizeBy: sum
+		sourceColumn: month_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: string
+		lineageTag: 984a902a-7d6e-4dbb-8097-ce8151f72da5
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday
+		dataType: string
+		lineageTag: cc97ac1f-5d23-4d09-98e5-465c181e9a97
+		summarizeBy: none
+		sourceColumn: weekday
+		sortByColumn: weekday_num
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday_num
+		dataType: int64
+		formatString: 0
+		lineageTag: 0e5da134-896c-454e-a088-0a94ec3329b3
+		summarizeBy: sum
+		sourceColumn: weekday_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour
+		dataType: int64
+		formatString: 0
+		lineageTag: 44ffe899-1f3e-43b3-b622-d91aecfb8a28
+		summarizeBy: none
+		sourceColumn: hour
+
+		annotation SummarizationSetBy = User
+
+	column content_type
+		dataType: string
+		lineageTag: 625fbc08-3cdc-441d-a550-86280ec2d6d5
+		summarizeBy: none
+		sourceColumn: content_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column track
+		dataType: string
+		lineageTag: a12c9c6f-ea89-4cdb-87d8-46fda56be8c5
+		summarizeBy: none
+		sourceColumn: track
+
+		annotation SummarizationSetBy = Automatic
+
+	column artist
+		dataType: string
+		lineageTag: 699d92ba-673c-4e88-b6bd-92c4f53269e3
+		summarizeBy: none
+		sourceColumn: artist
+
+		annotation SummarizationSetBy = Automatic
+
+	column album
+		dataType: string
+		lineageTag: 299f07e2-8b2c-450c-8db5-2596573fbddd
+		summarizeBy: none
+		sourceColumn: album
+
+		annotation SummarizationSetBy = Automatic
+
+	column track_uri
+		dataType: string
+		lineageTag: ef922c78-3fde-4fee-965e-94a438fe9c54
+		summarizeBy: none
+		sourceColumn: track_uri
+
+		annotation SummarizationSetBy = Automatic
+
+	column device
+		dataType: string
+		lineageTag: 185c7346-eae9-48cf-a6b9-0d417b67586f
+		summarizeBy: none
+		sourceColumn: device
+
+		annotation SummarizationSetBy = Automatic
+
+	column platform_raw
+		dataType: string
+		lineageTag: 714ca667-5b59-40df-926d-0231f51174f3
+		summarizeBy: none
+		sourceColumn: platform_raw
+
+		annotation SummarizationSetBy = Automatic
+
+	column ms_played
+		dataType: int64
+		formatString: 0
+		lineageTag: 0184cc73-c2ce-4806-9288-2515a7e2b345
+		summarizeBy: sum
+		sourceColumn: ms_played
+
+		annotation SummarizationSetBy = Automatic
+
+	column minutes_played
+		dataType: double
+		lineageTag: 71e3de54-3faf-4619-8c1d-4eb1e2eb7f6d
+		summarizeBy: sum
+		sourceColumn: minutes_played
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column counted_stream
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1ea74ba6-187a-4525-81e0-427717d69744
+		summarizeBy: none
+		sourceColumn: counted_stream
+
+		annotation SummarizationSetBy = Automatic
+
+	column reason_start
+		dataType: string
+		lineageTag: e2e8f320-90c6-4156-b992-2c0911b0fcab
+		summarizeBy: none
+		sourceColumn: reason_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column reason_end
+		dataType: string
+		lineageTag: d25e91cb-1a55-4c44-9bf2-ae82854a05aa
+		summarizeBy: none
+		sourceColumn: reason_end
+
+		annotation SummarizationSetBy = Automatic
+
+	column shuffle
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 91413d9e-5eee-43fa-8f62-51db0b39f308
+		summarizeBy: none
+		sourceColumn: shuffle
+
+		annotation SummarizationSetBy = Automatic
+
+	column skipped
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: eb8613c9-8b24-4eb4-aa81-6ce405b81f04
+		summarizeBy: none
+		sourceColumn: skipped
+
+		annotation SummarizationSetBy = Automatic
+
+	column offline
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0b11c519-2060-4a93-a096-a78fbd821731
+		summarizeBy: none
+		sourceColumn: offline
+
+		annotation SummarizationSetBy = Automatic
+
+	column genre
+		dataType: string
+		lineageTag: 106af2f4-cc37-4234-8d07-61008e6af5b5
+		summarizeBy: none
+		sourceColumn: genre
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Counted Stream'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d852e9a2-8f6a-4eb1-b5c4-4fc7488711fe
+		summarizeBy: none
+		sourceColumn: Counted Stream
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	partition spotify_streaming_clean_with_genre = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\path\to\your\data\spotify_streaming_clean_with_genre.csv"),[Delimiter=",", Columns=31, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"play_id", Int64.Type}, {"played_at_local", type datetime}, {"played_at_utc", type datetime}, {"date", type date}, {"year", Int64.Type}, {"month_num", Int64.Type}, {"month", type text}, {"weekday", type text}, {"weekday_num", Int64.Type}, {"hour", Int64.Type}, {"content_type", type text}, {"track", type text}, {"artist", type text}, {"album", type text}, {"podcast_episode", type text}, {"podcast_show", type text}, {"audiobook", type text}, {"track_uri", type text}, {"device", type text}, {"platform_raw", type text}, {"country", type text}, {"ms_played", Int64.Type}, {"minutes_played", type number}, {"counted_stream", type logical}, {"reason_start", type text}, {"reason_end", type text}, {"shuffle", type logical}, {"skipped", type logical}, {"offline", type logical}, {"incognito", type logical}, {"genre", type text}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "Year.1", each try Date.Year(DateTimeZone.From([ts])) otherwise null),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Year.1", Int64.Type}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type1",{"Year.1"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"date", "Data"}, {"year", "Year"}}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Renamed Columns",{{"Year", Int64.Type}, {"month_num", Int64.Type}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Changed Type2", {"played_at_utc", "track_uri"}),
+				    #"Removed zero-length plays" = Table.SelectRows(#"Removed Duplicates", each [ms_played] > 0),
+				    #"Added Counted Stream" = Table.AddColumn(#"Removed zero-length plays", "Counted Stream", each [ms_played] >= 30000),
+				    #"Trimmed Text" = Table.TransformColumns(#"Added Counted Stream",{{"track", Text.Trim, type text}, {"artist", Text.Trim, type text}, {"album", Text.Trim, type text}}),
+				    #"Cleaned Text" = Table.TransformColumns(#"Trimmed Text",{{"track", Text.Clean, type text}, {"artist", Text.Clean, type text}, {"album", Text.Clean, type text}}),
+				    #"Removed unused columns" = Table.SelectColumns(#"Cleaned Text",{"play_id", "played_at_local", "Data", "Year", "month_num", "month", "weekday", "weekday_num", "hour", "content_type", "track", "artist", "album", "track_uri", "device", "platform_raw", "ms_played", "minutes_played", "counted_stream", "reason_start", "reason_end", "shuffle", "skipped", "offline", "genre", "Counted Stream"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Removed unused columns",{{"Data", "Date"}})
+				in
+				    #"Renamed Columns1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

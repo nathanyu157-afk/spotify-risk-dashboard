@@ -1,0 +1,9 @@
+relationship da1c5031-0899-4d98-88d1-1d655e5fa23c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: spotify_streaming_clean_with_genre.played_at_local
+	toColumn: LocalDateTable_0b6d7eba-1b75-4c0c-8786-6f9aadab5dec.Date
+
+relationship d848be63-94c2-c75d-2486-490760772214
+	fromColumn: spotify_streaming_clean_with_genre.Date
+	toColumn: Date.Date
+

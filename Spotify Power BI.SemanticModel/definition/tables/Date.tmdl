@@ -1,0 +1,233 @@
+table Date
+	lineageTag: e9a5cff1-4f8b-4594-a55a-cfb9ac7ee617
+	dataCategory: Time
+
+	measure 'Unique Artists' = DISTINCTCOUNT ( spotify_streaming_clean_with_genre[artist] )
+		formatString: 0
+		lineageTag: 52b16b90-2cd3-45a3-b165-f8ea4d1153df
+
+	measure 'Unique Tracks' = DISTINCTCOUNT ( spotify_streaming_clean_with_genre[track_uri] )
+		formatString: 0
+		lineageTag: a40a12aa-936b-4d1c-b133-14614ee34fbc
+
+	measure 'Total Hours PY' =
+			
+			CALCULATE ( [Total Hours], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		lineageTag: d3fffb36-ada2-4a8f-8c4b-849f842b6ea6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Hours YoY %' =
+			
+			DIVIDE ( [Total Hours] - [Total Hours PY], [Total Hours PY] )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 3e615225-aea3-469b-8b72-f45c7e7ff4fc
+
+	measure 'Total Plays PY' =
+			
+			CALCULATE ( [Total Plays], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: 0
+		lineageTag: 9e4fe9ce-2d19-4e8e-8a96-6481ed96526f
+
+	measure 'Plays YoY %' =
+			
+			DIVIDE ( [Total Plays] - [Total Plays PY], [Total Plays PY] )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: e0a70420-56b5-4bd4-8a70-976451bd97b5
+
+	measure 'Avg Monthly Hours' =
+			
+			AVERAGEX ( VALUES ( 'Date'[Month Start] ), [Total Hours] )
+		formatString: #,0
+		lineageTag: 7751b44a-1f90-4a7d-92f5-107983616dad
+
+	measure 'Music Hours' =
+			
+			CALCULATE (
+			    [Total Hours],
+			    spotify_streaming_clean_with_genre[content_type] = "Music"
+			)
+		formatString: 0
+		lineageTag: 5b3a2513-9604-4cfc-8132-d72d6e83d048
+
+	measure 'Genre Share %' =
+			
+			DIVIDE (
+			    [Music Hours],
+			    CALCULATE ( [Music Hours], ALL ( spotify_streaming_clean_with_genre[genre] ) )
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: e6de1f6e-cca0-4935-8dfe-0c4c0e6877a6
+
+	measure 'Effective Artists' = DIVIDE(10000, [Artist HHI])
+		formatString: 0.0
+		lineageTag: 43d55916-a304-4776-8b39-8622b70c41cc
+
+	measure 'Listening VaR 5%' = PERCENTILE.INC('Date'[Daily Music Minutes], 0.05)
+		lineageTag: 440076d9-5dcc-4d16-a620-19236318b471
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Median Day' = MEDIAN('Date'[Daily Music Minutes])
+		lineageTag: 881096e8-7794-4591-aa18-28ae373a77ff
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Spike Day 95%' = PERCENTILE.INC('Date'[Daily Music Minutes], 0.95)
+		lineageTag: 4cf9882f-1201-41ab-9f34-b231e8c51dd2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Date
+		isKey
+		formatString: Long Date
+		lineageTag: 8414505f-3fbc-4c8a-a391-28e9dc5deaf9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		formatString: 0
+		lineageTag: f9f546f6-5252-4724-bbef-6af46d95c3cb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Num'
+		formatString: 0
+		lineageTag: 9979d7b8-61d6-4ea4-a0f6-814b40ed49b4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Num]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: 76df3f25-d425-4ea5-a8cd-51fc088718d5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Month Num'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weekday
+		lineageTag: da3a8682-6c15-4651-95f6-13d162564f2d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weekday]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start' = DATE ( YEAR ( 'Date'[Date] ), MONTH ( 'Date'[Date] ), 1 )
+		formatString: Long Date
+		lineageTag: 061ad5e4-7adc-4970-828d-a5caa4d6b63d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Daily Music Minutes' =
+			
+			VAR LastDataDate = MAX('spotify_streaming_clean_with_genre'[Date])
+			RETURN
+			IF(
+			    'Date'[Date] < DATE(2021, 1, 1) || 'Date'[Date] > LastDataDate,
+			    BLANK(),
+			    COALESCE(
+			        CALCULATE(
+			            SUM('spotify_streaming_clean_with_genre'[minutes_played]),
+			            'spotify_streaming_clean_with_genre'[content_type] = "Music"
+			        ),
+			        0
+			    )
+			)
+		formatString: 0
+		lineageTag: c281056f-c60f-4fe2-b142-8f2d1df3180e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation __PBI_SemanticLinks = [{"LinkTarget":{"TableName":"Date","TableItemName":"Daily Music Minutes (bins)","ObjectType":4},"LinkType":"UsedInGroup"}]
+
+	column 'Daily Music Minutes (bins)' =
+			IF(
+				ISBLANK('Date'[Daily Music Minutes]),
+				BLANK(),
+				IF(
+					'Date'[Daily Music Minutes] >= 0,
+					ROUNDDOWN('Date'[Daily Music Minutes] / 100, 0) * 100,
+					ROUNDUP('Date'[Daily Music Minutes] / 100, 0) * 100
+				)
+			)
+		formatString: 0
+		lineageTag: b6bc9215-3d6d-4c7c-8be5-681aa10a1883
+		summarizeBy: none
+
+		extendedProperty GroupingMetadata =
+				{
+				  "version": 0,
+				  "groupedColumns": [
+				    {
+				      "Column": {
+				        "Expression": {
+				          "SourceRef": {
+				            "Entity": "Date"
+				          }
+				        },
+				        "Property": "Daily Music Minutes"
+				      }
+				    }
+				  ],
+				  "binningMetadata": {
+				    "binSize": {
+				      "value": 100.0,
+				      "unit": 0
+				    }
+				  }
+				}
+
+		annotation GroupingDesignState = {"Version":0,"Sources":[{"Name":"d","Entity":"Date"}],"GroupedColumns":[{"Column":{"Expression":{"SourceRef":{"Source":"d"}},"Property":"Daily Music Minutes"}}],"BinItem":{"Expression":{"Floor":{"Expression":{"Column":{"Expression":{"SourceRef":{"Source":"d"}},"Property":"Daily Music Minutes"}},"Size":100.0}}}}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Rolling 30D Total' =
+			
+			VAR D = 'Date'[Date]
+			VAR LastDataDate = MAX('spotify_streaming_clean_with_genre'[Date])
+			RETURN
+			IF(
+			    D < DATE(2021, 1, 31) || D > LastDataDate,
+			    BLANK(),
+			    CALCULATE(
+			        SUM('spotify_streaming_clean_with_genre'[minutes_played]),
+			        'spotify_streaming_clean_with_genre'[content_type] = "Music",
+			        DATESINPERIOD('Date'[Date], D, -30, DAY)
+			    )
+			)
+		formatString: 0
+		lineageTag: b6810e9d-aca8-4bb2-8633-2d9b37a733f9
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date = calculated
+		mode: import
+		source =
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2018, 1, 1 ), DATE ( 2026, 12, 31 ) ),
+				    "Year", YEAR ( [Date] ),
+				    "Month Num", MONTH ( [Date] ),
+				    "Month", FORMAT ( [Date], "mmm" ),
+				    "Weekday", FORMAT ( [Date], "ddd" )
+				)
+
+	annotation PBI_Id = 7312d8be47224ae7bae7595cba9b86f4
+

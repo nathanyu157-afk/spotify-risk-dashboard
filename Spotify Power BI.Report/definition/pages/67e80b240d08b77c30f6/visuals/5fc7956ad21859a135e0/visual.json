@@ -1,0 +1,80 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "5fc7956ad21859a135e0",
+  "position": {
+    "x": 415.71428571428572,
+    "y": 504.28571428571433,
+    "z": 4000,
+    "height": 288.57142857142861,
+    "width": 414.28571428571433,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "spotify_streaming_clean_with_genre"
+                    }
+                  },
+                  "Property": "device"
+                }
+              },
+              "queryRef": "spotify_streaming_clean_with_genre.device",
+              "nativeQueryRef": "device"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "spotify_streaming_clean_with_genre"
+                    }
+                  },
+                  "Property": "Play Count"
+                }
+              },
+              "queryRef": "spotify_streaming_clean_with_genre.Play Count",
+              "nativeQueryRef": "Play Count"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "spotify_streaming_clean_with_genre"
+                    }
+                  },
+                  "Property": "Error Plays"
+                }
+              },
+              "queryRef": "spotify_streaming_clean_with_genre.Error Plays",
+              "nativeQueryRef": "Error Plays"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "spotify_streaming_clean_with_genre"
+                    }
+                  },
+                  "Property": "Error Rate %"
+                }
+              },
+              "queryRef": "spotify_streaming_clean_with_genre.Error Rate %",
+              "nativeQueryRef": "Error Rate %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

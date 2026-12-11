@@ -1,0 +1,74 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "3b97995addf0820cba7b",
+  "position": {
+    "x": 1650,
+    "y": 745.71428571428578,
+    "z": 4010,
+    "height": 121.42857142857143,
+    "width": 201.42857142857144,
+    "tabOrder": 4010
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "spotify_streaming_clean_with_genre"
+                    }
+                  },
+                  "Property": "Days Peak To Trough"
+                }
+              },
+              "queryRef": "spotify_streaming_clean_with_genre.Days Peak To Trough",
+              "nativeQueryRef": "Days Peak To Trough"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "spotify_streaming_clean_with_genre"
+                  }
+                },
+                "Property": "Days Peak To Trough"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "21103a22763bdceb673e",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "spotify_streaming_clean_with_genre"
+              }
+            },
+            "Property": "Days Peak To Trough"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

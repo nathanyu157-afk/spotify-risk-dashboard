@@ -1,0 +1,24 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-CA
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["spotify_streaming_clean_with_genre"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table spotify_streaming_clean_with_genre
+ref table DateTableTemplate_4311a2f0-292c-4a10-b800-3485b6ba81a9
+ref table LocalDateTable_0b6d7eba-1b75-4c0c-8786-6f9aadab5dec
+ref table Date
+ref table 'Error Limit'
+ref table 'Compare Year'
+
+ref cultureInfo en-US
+

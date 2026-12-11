@@ -1,0 +1,26 @@
+table 'Error Limit'
+	lineageTag: e7ba4b0d-0665-450e-907f-b8deac18d343
+
+	measure 'Error Limit Value' = SELECTEDVALUE('Error Limit'[Error Limit], 0.0065)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 800bc206-f245-4656-a752-8d8cd52d3ff8
+
+	column 'Error Limit'
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: a385d052-b4c4-4b67-b8ce-a6ead8fae80c
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Error Limit' = calculated
+		mode: import
+		source = GENERATESERIES(0, 0.02, 0.0005)
+
+	annotation PBI_Id = 6762c58dc60f4192b235a3343c383110
+
