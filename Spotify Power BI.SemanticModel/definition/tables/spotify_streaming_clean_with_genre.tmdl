@@ -209,9 +209,12 @@ table spotify_streaming_clean_with_genre
 			
 			VAR CurrentDate = MAX('Date'[Date])
 			RETURN
-			MAXX(
-			    FILTER(ALL('Date'), 'Date'[Date] <= CurrentDate),
-			    'Date'[Rolling 30D Total]
+			IF(
+			    NOT ISBLANK([Rolling 30D Level]),
+			    MAXX(
+			        FILTER(ALL('Date'), 'Date'[Date] <= CurrentDate),
+			        'Date'[Rolling 30D Total]
+			    )
 			)
 		formatString: 0
 		lineageTag: e2d0fe09-a41a-4489-9dc2-0708d36e2865

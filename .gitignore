@@ -1,0 +1,5 @@
+# Keep personal listening data out of the repository
+*.csv
+Streaming_History_*.json
+artist_genre_cache.json
+.pbi/

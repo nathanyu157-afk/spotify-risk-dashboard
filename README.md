@@ -52,9 +52,23 @@ flowchart LR
 
 ## Limitations
 
-- Plays can overlap across devices, so extreme values, including the drawdown, are probably overstated
+- I often play music while I sleep. This is why the median day is 533 minutes and listening peaks overnight, so the totals measure playback time, not active listening
+- Overlapping plays from different devices have not been removed, so some days exceed 24 hours (the highest example is 1,830 minutes). Total hours, tail values and the drawdown are overstated by an amount I have not yet measured
+- The 0.65% error limit is an illustrative threshold that I set, not an industry standard. It can be adjusted in the report
 - 2026 is a partial year, and data before 2021 is sparse
 - Genres are matched by artist, and about 10% of listening is unmatched
+
+## Running the scripts
+
+Run these from the repository root, replacing the path with the folder that holds your Spotify JSON files.
+
+```bash
+pip install -r requirements.txt
+python python/combine_history.py "path/to/json_folder" python/spotify_streaming_clean.csv
+python python/add_genre.py
+```
+
+The second script asks for Spotify and Last.fm API keys and saves `python/spotify_streaming_clean_with_genre.csv`.
 
 ## Opening the project
 
